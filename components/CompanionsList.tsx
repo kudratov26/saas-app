@@ -12,14 +12,19 @@ import Image from "next/image"
 import Link from "next/link"
 
 
+type CompanionListItem = CompanionSummary & Partial<Pick<SessionCompanion, "sessionId" | "hasTranscript">>
+
 interface CompanionsListProps {
     title: string
-    companions?: Companion[]
+    companions?: CompanionListItem[]
     classNames?: string
+    showTranscript?: boolean
 }
 
 
-const CompanionsList = ({ title, companions, classNames }: CompanionsListProps) => {
+const CompanionsList = ({ title, companions, classNames, showTranscript = false }: CompanionsListProps) => {
+    const columnCount = showTranscript ? 4 : 3
+
     return (
         <article className={cn("companion-list", classNames)}>
             <h2 className="font-bold text-3xl">{title}</h2>
@@ -29,11 +34,12 @@ const CompanionsList = ({ title, companions, classNames }: CompanionsListProps) 
                         <TableHead className="text-lg w-2/3">Lessons</TableHead>
                         <TableHead className="text-lg">Subject</TableHead>
                         <TableHead className="text-lg text-right">Duration</TableHead>
+                        {showTranscript && <TableHead className="text-lg text-right">Transcript</TableHead>}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {companions?.map(({ id, subject, name, duration, topic }) => (
-                        <TableRow key={id}>
+                    {companions && companions.length > 0 ? companions.map(({ id, subject, name, duration, topic, sessionId, hasTranscript }) => (
+                        <TableRow key={sessionId ?? id}>
                             <TableCell>
                                 <Link href={`/companions/${id}`}>
                                     <div className="flex items-center gap-2">
@@ -75,8 +81,28 @@ const CompanionsList = ({ title, companions, classNames }: CompanionsListProps) 
                                     <Image src={"/icons/clock.svg"} alt="minutes" width={14} height={14} className="md:hidden" />
                                 </div>
                             </TableCell>
+                            {showTranscript && (
+                                <TableCell className="text-right">
+                                    {sessionId && hasTranscript ? (
+                                        <Link
+                                            href={`/api/transcripts/${sessionId}`}
+                                            className="text-primary font-semibold underline underline-offset-4"
+                                        >
+                                            Transcript
+                                        </Link>
+                                    ) : (
+                                        <span className="text-muted-foreground">—</span>
+                                    )}
+                                </TableCell>
+                            )}
                         </TableRow>
-                    ))}
+                    )) : (
+                        <TableRow>
+                            <TableCell colSpan={columnCount} className="text-center text-muted-foreground py-6">
+                                No sessions yet.
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
             </Table>
         </article>

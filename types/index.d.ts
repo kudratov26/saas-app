@@ -1,30 +1,38 @@
-// type User = {
-//   name: string;
-//   email: string;
-//   image?: string;
-//   accountId: string;
-// };
+type Subject =
+  | "maths"
+  | "language"
+  | "science"
+  | "history"
+  | "coding"
+  | "geography"
+  | "economics"
+  | "finance"
+  | "business";
 
-enum Subject {
-  maths = "maths",
-  language = "language",
-  science = "science",
-  history = "history",
-  coding = "coding",
-  geography = "geography",
-  economics = "economics",
-  finance = "finance",
-  business = "business",
+interface Companion {
+  id: string;
+  name: string;
+  subject: Subject;
+  topic: string;
+  voice: string;
+  style: string;
+  duration: number;
+  author: string;
+  created_at: Date;
 }
 
-type Companion = Models.DocumentList<Models.Document> & {
-  $id: string;
+interface CompanionSummary {
+  id: string;
   name: string;
   subject: Subject;
   topic: string;
   duration: number;
-  bookmarked: boolean;
-};
+}
+
+interface SessionCompanion extends CompanionSummary {
+  sessionId: string;
+  hasTranscript: boolean;
+}
 
 interface CreateCompanion {
   name: string;
@@ -42,33 +50,21 @@ interface GetAllCompanions {
   topic?: string | string[];
 }
 
-interface BuildClient {
-  key?: string;
-  sessionToken?: string;
-}
-
-interface CreateUser {
-  email: string;
-  name: string;
-  image?: string;
-  accountId: string;
-}
-
 interface SearchParams {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-interface Avatar {
-  userName: string;
-  width: number;
-  height: number;
-  className?: string;
-}
-
-
 interface SavedMessage {
   role: "user" | "system" | "assistant";
   content: string;
+}
+
+interface TranscriptDocument {
+  version: 1;
+  sessionId: string;
+  companionId: string;
+  completedAt: string;
+  messages: SavedMessage[];
 }
 
 interface CompanionComponentProps {

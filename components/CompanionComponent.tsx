@@ -23,6 +23,8 @@ const CompanionComponent = ({ companionId, subject, topic, name, duration, userN
     const [isMuted, setIsMuted] = useState(false)
     const lottieRef = useRef<LottieRefCurrentProps>(null)
     const [messages, setMessages] = useState<SavedMessage[]>([])
+    const messagesRef = useRef<SavedMessage[]>([])
+    const sessionSavedRef = useRef(false)
 
     useEffect(() => {
         if (lottieRef) {
@@ -36,17 +38,36 @@ const CompanionComponent = ({ companionId, subject, topic, name, duration, userN
     }, [isSpeaking, lottieRef])
 
     useEffect(() => {
-        const onCallStart = () => setCallStatus(CallStatus.ACTIVE);
+        const onCallStart = () => {
+            setCallStatus(CallStatus.ACTIVE)
+            setMessages([])
+            messagesRef.current = []
+            sessionSavedRef.current = false
+        };
 
         const onCallEnd = () => {
             setCallStatus(CallStatus.FINISHED)
-            addToSessionHistory(companionId)
+
+            if (sessionSavedRef.current) return
+            sessionSavedRef.current = true
+
+            addToSessionHistory({
+                companionId,
+                messages: messagesRef.current,
+            }).catch((error) => {
+                console.error('Failed to save session', error)
+                sessionSavedRef.current = false
+            })
         };
 
         const onMessage = (message: Message) => {
             if (message.type === 'transcript' && message.transcriptType === 'final') {
                 const newMessage = { role: message.role, content: message.transcript }
-                setMessages((prev) => [newMessage, ...prev])
+                setMessages((prev) => {
+                    const next = [newMessage, ...prev]
+                    messagesRef.current = next
+                    return next
+                })
             }
         }
 
@@ -71,7 +92,7 @@ const CompanionComponent = ({ companionId, subject, topic, name, duration, userN
             vapi.off('speech-start', onSpeechStart);
             vapi.off('speech-end', onSpeechEnd);
         }
-    })
+    }, [companionId])
 
     const toggleMicrophone = () => {
         const isMuted = vapi.isMuted();

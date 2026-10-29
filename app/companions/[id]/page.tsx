@@ -15,10 +15,10 @@ const CompanionSession = async ({ params }: CompanionSessionPageProps) => {
     const companion = await getCompanion(id);
     const user = await currentUser();
 
-    const { name, subject, topic, duration } = companion
-
     if (!user) redirect('/sign-in');
-    if (!name) redirect('/companions');
+    if (!companion) redirect('/companions');
+
+    const { name, subject, topic, duration } = companion
 
     return (
         <main>
@@ -44,8 +44,8 @@ const CompanionSession = async ({ params }: CompanionSessionPageProps) => {
             <CompanionComponent
                 {...companion}
                 companionId={id}
-                userName={user.firstName!}
-                userImage={user.imageUrl!}
+                userName={user.fullName ?? user.firstName ?? "Learner"}
+                userImage={user.imageUrl}
             />
         </main>
     )

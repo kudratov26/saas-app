@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   eslint:{
     ignoreDuringBuilds: true,
   },
+  serverExternalPackages: ["pg"],
+  experimental: {
+    serverActions: {
+      // Session transcripts are sent to a server action when a call ends.
+      bodySizeLimit: "6mb",
+    },
+  },
   images:{
     remotePatterns: [
       {hostname: 'img.clerk.com'}

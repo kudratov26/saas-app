@@ -13,10 +13,10 @@ import { redirect } from "next/navigation"
 const Profile = async () => {
     const user = await currentUser()
 
-    if (!user) redirect('/sing-in');
+    if (!user) redirect('/sign-in');
 
-    const companions = await getUserCompanions(user.id)
-    const sessionHistory = await getUserSessions(user.id);
+    const companions = await getUserCompanions()
+    const sessionHistory = await getUserSessions();
     return (
         <main className='min-lg:w-3/4'>
             <section className="flex justify-between gap-4 max-sm:flex-col items-center">
@@ -51,7 +51,7 @@ const Profile = async () => {
                 <AccordionItem value="recent">
                     <AccordionTrigger className="text-2xl font-bold">Recent Sessions</AccordionTrigger>
                     <AccordionContent>
-                        <CompanionsList title="Recent Sessions" companions={sessionHistory} />
+                        <CompanionsList title="Recent Sessions" companions={sessionHistory} showTranscript />
                     </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="companions">
